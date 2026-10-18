@@ -9,16 +9,64 @@ public class Enemy_Movement : MonoBehaviour
     public Slider health;
     public GameObject Explousen;
     public GameObject xpPrefab;
+    public Animator Enemyanim;
+    Rigidbody2D rb;
+    Vector2 direction;
 
     private void Start()
     {
+        rb = GetComponent<Rigidbody2D>();
         player = GameObject.FindGameObjectWithTag("Player").GetComponent<Transform>();
         health.maxValue = 4;
         health.value = 4;
     }
     void Update()
     {
-        transform.position = Vector2.MoveTowards(transform.position, player.position, speed * Time.deltaTime);
+        direction = ((Vector2)player.position - rb.position).normalized;
+        if (Vector2.Distance(rb.position, player.position) > 0.1f) 
+        {
+            if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
+            {
+                if (direction.x > 0)
+                {
+                    Enemyanim.SetBool("EnemyRight", true);
+                    Enemyanim.SetBool("EnemyLeft", false);
+                    Enemyanim.SetBool("EnemyUp", false);
+
+                }
+                else if (direction.x < 0)
+                {
+                    Enemyanim.SetBool("EnemyUp", false);
+                    Enemyanim.SetBool("EnemyRight", false);
+                    Enemyanim.SetBool("EnemyLeft", true);
+                }
+            }
+            if (Mathf.Abs(direction.x) < Mathf.Abs(direction.y))
+            {
+                if (direction.y > 0)
+                {
+                    Enemyanim.SetBool("EnemyLeft", false);
+                    Enemyanim.SetBool("EnemyRight", false);
+                    Enemyanim.SetBool("EnemyUp", true);
+                    Enemyanim.SetBool("EnemyDown", true);
+
+                }
+                else if (direction.y < 0)
+                {
+                    Enemyanim.SetBool("EnemyUp", false);
+                    Enemyanim.SetBool("EnemyLeft", false);
+                    Enemyanim.SetBool("EnemyRight", false);
+                    Enemyanim.SetBool("EnemyDown", true);
+                }
+            }
+        }
+    }
+    private void FixedUpdate()
+    {
+        if (Vector2.Distance(rb.position, player.position) > 0.1f)
+        {
+            rb.MovePosition(rb.position + direction * speed * Time.deltaTime);
+        }
     }
     private void OnTriggerEnter2D(Collider2D collision)
     {
