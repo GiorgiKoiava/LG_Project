@@ -3018,7 +3018,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 0}
-  speed: 1
+  speed: 2
   health: {fileID: 558050269}
   Explousen: {fileID: 1887565982272902228, guid: 6cf00c1419d80b740be89a048215124e, type: 3}
   xpPrefab: {fileID: 1769523116474468214, guid: 431b783a462cf5a46a45fc9f8161486d, type: 3}
