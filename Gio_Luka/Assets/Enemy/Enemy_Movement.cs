@@ -6,6 +6,10 @@ public class Enemy_Movement : MonoBehaviour
 {
     public Transform player;
     public float speed = 3f;
+
+    public float attackDistance = 1f;
+    public float attackCooldown = 1f;
+
     public Slider health;
     public GameObject Explousen;
     public GameObject xpPrefab;
@@ -14,11 +18,13 @@ public class Enemy_Movement : MonoBehaviour
     Rigidbody2D rb;
     Vector2 direction;
 
+    float nextAttackTime;
+
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
 
-        player = GameObject.FindGameObjectWithTag("Player").GetComponent<Transform>();
+        player = GameObject.FindGameObjectWithTag("Player").transform;
 
         health.maxValue = 4;
         health.value = 4;
@@ -26,9 +32,11 @@ public class Enemy_Movement : MonoBehaviour
 
     void Update()
     {
+        float distance = Vector2.Distance(rb.position, player.position);
+
         direction = ((Vector2)player.position - rb.position).normalized;
 
-        if (Vector2.Distance(rb.position, player.position) > 0.1f)
+        if (distance > attackDistance)
         {
             if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
             {
@@ -44,12 +52,44 @@ public class Enemy_Movement : MonoBehaviour
                 Enemyanim.SetBool("EnemyUp", direction.y > 0);
                 Enemyanim.SetBool("EnemyDown", direction.y < 0);
             }
+
+            Enemyanim.SetBool("AttackRight", false);
+            Enemyanim.SetBool("AttackLeft", false);
+            Enemyanim.SetBool("AttackUp", false);
+            Enemyanim.SetBool("AttackDown", false);
+        }
+        else
+        {
+            Enemyanim.SetBool("EnemyRight", false);
+            Enemyanim.SetBool("EnemyLeft", false);
+            Enemyanim.SetBool("EnemyUp", false);
+            Enemyanim.SetBool("EnemyDown", false);
+
+            if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
+            {
+                Enemyanim.SetBool("AttackRight", direction.x > 0);
+                Enemyanim.SetBool("AttackLeft", direction.x < 0);
+                Enemyanim.SetBool("AttackUp", false);
+                Enemyanim.SetBool("AttackDown", false);
+            }
+            else
+            {
+                Enemyanim.SetBool("AttackRight", false);
+                Enemyanim.SetBool("AttackLeft", false);
+                Enemyanim.SetBool("AttackUp", direction.y > 0);
+                Enemyanim.SetBool("AttackDown", direction.y < 0);
+            }
+
+            if (Time.time >= nextAttackTime)
+            {
+                nextAttackTime = Time.time + attackCooldown;
+            }
         }
     }
 
     private void FixedUpdate()
     {
-        if (Vector2.Distance(rb.position, player.position) > 0.1f)
+        if (Vector2.Distance(rb.position, player.position) > attackDistance)
         {
             rb.MovePosition(rb.position + direction * speed * Time.fixedDeltaTime);
         }
@@ -93,14 +133,14 @@ public class Enemy_Movement : MonoBehaviour
                     Quaternion.identity
                 );
 
-                Rigidbody2D rb = xp.GetComponent<Rigidbody2D>();
+                Rigidbody2D xpRb = xp.GetComponent<Rigidbody2D>();
 
-                if (rb != null)
+                if (xpRb != null)
                 {
-                    Vector2 direction = Random.insideUnitCircle.normalized;
+                    Vector2 randomDir = Random.insideUnitCircle.normalized;
 
-                    rb.AddForce(
-                        direction * Random.Range(1.5f, 3f),
+                    xpRb.AddForce(
+                        randomDir * Random.Range(1.5f, 3f),
                         ForceMode2D.Impulse
                     );
                 }
